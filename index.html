@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iSettle.ai — B2B Dispute Resolution</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --dark:    #080F1C;
+  --navy:    #0E1E3A;
+  --blue:    #1A3A6F;
+  --electric:#00A3FF;
+  --gold:    #F5B731;
+  --white:   #F0F4FF;
+  --grey:    #7A8BAA;
+  --light:   #EEF3FB;
+  --card:    #111E35;
+  --green:   #00C87A;
+  --red:     #FF4D6A;
+  --border:  rgba(0,163,255,0.2);
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body {
+  font-family:'DM Sans',sans-serif;
+  background:var(--dark);
+  color:var(--white);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:0;opacity:.4;
+}
+
+/* ── HEADER ── */
+header {
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:64px;
+  background:rgba(8,15,28,.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+
+.logo {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2rem;letter-spacing:.08em;
+  color:var(--white);
+}
+.logo span{color:var(--electric);}
+
+.lang-toggle {
+  display:flex;gap:.4rem;
+  background:var(--navy);
+  border:1px solid var(--border);
+  border-radius:8px;padding:.3rem;
+}
+.lang-btn {
+  padding:.35rem .85rem;border-radius:6px;
+  font-size:.8rem;font-weight:600;letter-spacing:.05em;
+  border:none;cursor:pointer;transition:all .2s;
+  color:var(--grey);background:transparent;
+}
+.lang-btn.active{background:var(--electric);color:var(--dark);}
+
+/* ── HERO ── */
+.hero {
+  position:relative;
+  padding:5rem 2.5rem 4rem;
+  text-align:center;
+  overflow:hidden;
+}
+
+.hero::before {
+  content:'';position:absolute;
+  top:-200px;left:50%;transform:translateX(-50%);
+  width:700px;height:700px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,163,255,.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+.hero-tag {
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:rgba(0,163,255,.1);
+  border:1px solid rgba(0,163,255,.3);
+  border-radius:99px;padding:.35rem 1rem;
+  font-size:.75rem;font-weight:600;letter-spacing:.08em;
+  color:var(--electric);margin-bottom:2rem;
+  text-transform:uppercase;
+}
+.hero-tag::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--electric);animation:pulse 2s infinite;}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.hero h1 {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(3.5rem,8vw,7rem);
+  line-height:.95;letter-spacing:.02em;
+  margin-bottom:1.5rem;
+}
+.hero h1 em{color:var(--electric);font-style:normal;}
+.hero h1 .gold{color:var(--gold);}
+
+.hero-sub {
+  font-size:1.1rem;color:var(--grey);
+  max-width:580px;margin:0 auto 2.5rem;
+  line-height:1.7;font-weight:300;
+}
+
+.hero-stats {
+  display:flex;justify-content:center;gap:3rem;
+  margin-bottom:3rem;
+  flex-wrap:wrap;
+}
+.stat {
+  text-align:center;
+}
+.stat-num {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.8rem;color:var(--gold);letter-spacing:.05em;
+}
+.stat-label{font-size:.75rem;color:var(--grey);text-transform:uppercase;letter-spacing:.1em;}
+
+.cta-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+
+.btn-primary {
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:var(--electric);color:var(--dark);
+  font-weight:700;font-size:.9rem;letter-spacing:.03em;
+  padding:.85rem 2rem;border-radius:10px;
+  border:none;cursor:pointer;transition:all .2s;
+  text-decoration:none;
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,163,255,.4);}
+
+.btn-secondary {
+  display:inline-flex;align-items:center;gap:.5rem;
+  background:transparent;color:var(--white);
+  font-weight:600;font-size:.9rem;
+  padding:.85rem 2rem;border-radius:10px;
+  border:1px solid var(--border);cursor:pointer;transition:all .2s;
+  text-decoration:none;
+}
+.btn-secondary:hover{border-color:var(--electric);color:var(--electric);}
+
+/* ── PHASE TRACKER ── */
+.phase-section {
+  padding:2rem 2.5rem;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:var(--navy);
+}
+.phase-label{font-size:.7rem;color:var(--grey);text-transform:uppercase;letter-spacing:.12em;margin-bottom:1rem;text-align:center;}
+.phases {
+  display:flex;align-items:center;justify-content:center;
+  gap:0;max-width:900px;margin:0 auto;
+}
+.phase-item {
+  flex:1;text-align:center;position:relative;
+}
+.phase-item:not(:last-child)::after {
+  content:'';position:absolute;
+  top:16px;right:-1px;
+  width:100%;height:2px;
+  background:var(--border);z-index:0;
+}
+.phase-circle {
+  width:34px;height:34px;border-radius:50%;
+  border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;font-weight:700;
+  margin:0 auto .5rem;position:relative;z-index:1;
+  background:var(--dark);color:var(--grey);
+  transition:all .3s;
+}
+.phase-item.active .phase-circle{border-color:var(--electric);color:var(--electric);background:rgba(0,163,255,.1);}
+.phase-item.done .phase-circle{border-color:var(--green);color:var(--green);background:rgba(0,200,122,.1);}
+.phase-item.shoot .phase-circle{border-color:var(--gold);color:var(--gold);background:rgba(245,183,49,.1);}
+.phase-name{font-size:.7rem;color:var(--grey);font-weight:500;}
+.phase-item.active .phase-name{color:var(--electric);}
+.phase-item.done .phase-name{color:var(--green);}
+.phase-item.shoot .phase-name{color:var(--gold);}
+.phase-days{font-size:.6rem;color:var(--grey);opacity:.7;}
+
+/* ── MAIN APP ── */
+.app-container {
+  max-width:1100px;margin:0 auto;
+  padding:3rem 2.5rem;
+  position:relative;z-index:1;
+}
+
+/* API KEY BANNER */
+.api-banner {
+  background:rgba(245,183,49,.08);
+  border:1px solid rgba(245,183,49,.3);
+  border-radius:12px;padding:1rem 1.5rem;
+  margin-bottom:2rem;
+  display:flex;align-items:center;gap:1rem;
+  flex-wrap:wrap;
+}
+.api-banner-icon{font-size:1.4rem;}
+.api-banner-text{flex:1;min-width:200px;}
+.api-banner-text strong{color:var(--gold);display:block;margin-bottom:.2rem;font-size:.9rem;}
+.api-banner-text span{color:var(--grey);font-size:.8rem;}
+.api-input-row{display:flex;gap:.5rem;flex:1;min-width:280px;}
+.api-input {
+  flex:1;background:var(--dark);border:1px solid rgba(245,183,49,.3);
+  border-radius:8px;padding:.6rem 1rem;
+  color:var(--white);font-family:'DM Mono',monospace;font-size:.8rem;
+  outline:none;
+}
+.api-input:focus{border-color:var(--gold);}
+.api-save-btn {
+  background:var(--gold);color:var(--dark);
+  border:none;border-radius:8px;padding:.6rem 1.2rem;
+  font-weight:700;font-size:.8rem;cursor:pointer;
+  white-space:nowrap;transition:all .2s;
+}
+.api-save-btn:hover{opacity:.85;}
+.api-status{font-size:.75rem;margin-top:.3rem;}
+.api-status.ok{color:var(--green);}
+.api-status.err{color:var(--red);}
+
+/* ── CASE FORM ── */
+.section-title {
+  font-family:'Bebas Neue',sans-serif;
+  font-size:1.8rem;letter-spacing:.06em;
+  margin-bottom:.3rem;color:var(--white);
+}
+.section-sub{font-size:.85rem;color:var(--grey);margin-bottom:1.5rem;}
+
+.form-grid {
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:1rem;margin-bottom:1.5rem;
+}
+.form-full{grid-column:1/-1;}
+
+.field-group{display:flex;flex-direction:column;gap:.4rem;}
+.field-label{font-size:.75rem;font-weight:600;color:var(--grey);text-transform:uppercase;letter-spacing:.08em;}
+
+.field-input, .field-select, .field-textarea {
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:10px;padding:.75rem 1rem;
+  color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;
+  outline:none;transition:border .2s;
+  width:100%;
+}
+.field-input:focus,.field-select:focus,.field-textarea:focus{border-color:var(--electric);}
+.field-textarea{resize:vertical;min-height:100px;line-height:1.6;}
+.field-select option{background:var(--navy);}
+
+.amount-wrapper{position:relative;}
+.amount-prefix {
+  position:absolute;left:1rem;top:50%;transform:translateY(-50%);
+  color:var(--grey);font-weight:600;font-size:.9rem;pointer-events:none;
+}
+.amount-input{padding-left:2rem !important;}
+
+/* ── SUBMIT BTN ── */
+.submit-btn {
+  width:100%;padding:1rem;
+  background:linear-gradient(135deg,var(--electric),#0070CC);
+  color:var(--dark);font-weight:700;font-size:1rem;letter-spacing:.04em;
+  border:none;border-radius:12px;cursor:pointer;
+  transition:all .25s;position:relative;overflow:hidden;
+}
+.submit-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,163,255,.35);}
+.submit-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;}
+.submit-btn .spinner{
+  display:none;width:18px;height:18px;border-radius:50%;
+  border:2px solid rgba(0,0,0,.3);border-top-color:var(--dark);
+  animation:spin .7s linear infinite;margin:0 auto;
+}
+.submit-btn.loading .btn-text{display:none;}
+.submit-btn.loading .spinner{display:block;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── AI RANGE RESULT ── */
+.result-section {
+  margin-top:2.5rem;
+  opacity:0;transform:translateY(20px);
+  transition:all .5s ease;
+  pointer-events:none;
+}
+.result-section.visible{opacity:1;transform:translateY(0);pointer-events:all;}
+
+.range-header {
+  display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;
+}
+.range-badge {
+  background:rgba(0,163,255,.1);border:1px solid var(--border);
+  border-radius:8px;padding:.3rem .8rem;
+  font-size:.7rem;font-weight:700;color:var(--electric);
+  letter-spacing:.1em;text-transform:uppercase;
+}
+
+.range-cards {
+  display:grid;grid-template-columns:1fr 1.2fr 1fr;
+  gap:1rem;margin-bottom:1.5rem;
+}
+
+.range-card {
+  background:var(--card);border-radius:14px;
+  padding:1.5rem;text-align:center;
+  border:1px solid var(--border);
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.range-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+}
+.range-card.floor::before{background:var(--grey);}
+.range-card.mid::before{background:linear-gradient(90deg,var(--electric),var(--gold));}
+.range-card.ceil::before{background:var(--grey);}
+.range-card.mid{
+  border-color:rgba(0,163,255,.4);
+  background:linear-gradient(135deg,rgba(0,163,255,.08),rgba(245,183,49,.05));
+  transform:scale(1.02);
+}
+
+.range-label{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--grey);margin-bottom:.5rem;}
+.range-card.mid .range-label{color:var(--electric);}
+.range-amount{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:2.2rem;letter-spacing:.03em;margin-bottom:.3rem;
+}
+.range-card.floor .range-amount{color:var(--grey);}
+.range-card.mid .range-amount{color:var(--electric);}
+.range-card.ceil .range-amount{color:var(--grey);}
+.range-desc{font-size:.72rem;color:var(--grey);line-height:1.5;}
+.range-card.mid .range-desc{color:rgba(240,244,255,.6);}
+
+.ai-star{
+  position:absolute;top:.8rem;right:.8rem;
+  font-size:.7rem;background:var(--gold);color:var(--dark);
+  padding:.15rem .5rem;border-radius:99px;font-weight:700;
+}
+
+/* ── REASONING BOX ── */
+.reasoning-box {
+  background:var(--card);border:1px solid var(--border);
+  border-left:3px solid var(--electric);
+  border-radius:0 12px 12px 0;padding:1.25rem 1.5rem;
+  margin-bottom:1.5rem;
+}
+.reasoning-title{font-size:.7rem;color:var(--electric);font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:.5rem;}
+.reasoning-text{font-size:.88rem;color:rgba(240,244,255,.75);line-height:1.7;}
+
+/* ── CONFIDENCE BAR ── */
+.confidence-row{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;}
+.confidence-label{font-size:.75rem;color:var(--grey);white-space:nowrap;}
+.confidence-bar-wrap{flex:1;height:6px;background:var(--border);border-radius:99px;overflow:hidden;}
+.confidence-bar{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--electric),var(--gold));transition:width 1s ease;}
+.confidence-pct{font-size:.75rem;color:var(--gold);font-weight:700;white-space:nowrap;}
+
+/* ── SHOOT-OUT ── */
+.shootout-section{
+  background:var(--card);border:1px solid rgba(245,183,49,.3);
+  border-radius:14px;padding:1.5rem;margin-bottom:1.5rem;
+}
+.shootout-title{
+  font-family:'Bebas Neue',sans-serif;font-size:1.4rem;
+  letter-spacing:.06em;color:var(--gold);margin-bottom:.3rem;
+}
+.shootout-desc{font-size:.82rem;color:var(--grey);margin-bottom:1.2rem;line-height:1.6;}
+
+.bids-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem;}
+.bid-group{display:flex;flex-direction:column;gap:.4rem;}
+.bid-label{font-size:.7rem;color:var(--grey);font-weight:600;text-transform:uppercase;letter-spacing:.08em;}
+.bid-input {
+  background:var(--dark);border:1px solid var(--border);
+  border-radius:8px;padding:.7rem 1rem;
+  color:var(--white);font-family:'DM Mono',monospace;font-size:.95rem;
+  outline:none;transition:border .2s;width:100%;
+}
+.bid-input:focus{border-color:var(--gold);}
+
+.shootout-btn {
+  width:100%;padding:.85rem;
+  background:linear-gradient(135deg,var(--gold),#E5A020);
+  color:var(--dark);font-weight:700;font-size:.9rem;letter-spacing:.04em;
+  border:none;border-radius:10px;cursor:pointer;transition:all .25s;
+}
+.shootout-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 35px rgba(245,183,49,.35);}
+.shootout-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+
+/* ── RESULT BOX ── */
+.verdict-box{
+  border-radius:14px;padding:1.5rem;margin-top:1rem;
+  text-align:center;display:none;
+}
+.verdict-box.show{display:block;}
+.verdict-box.claimant{background:rgba(0,200,122,.08);border:1px solid rgba(0,200,122,.3);}
+.verdict-box.defendant{background:rgba(0,163,255,.08);border:1px solid rgba(0,163,255,.3);}
+.verdict-winner{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:.05em;margin-bottom:.3rem;}
+.verdict-amount{font-size:1.1rem;color:var(--grey);margin-bottom:.5rem;}
+.verdict-amount strong{color:var(--white);font-size:1.4rem;}
+.verdict-explain{font-size:.8rem;color:var(--grey);line-height:1.6;}
+
+/* ── FEE DISPLAY ── */
+.fee-row {
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(245,183,49,.06);border:1px solid rgba(245,183,49,.2);
+  border-radius:10px;padding:1rem 1.25rem;
+}
+.fee-label{font-size:.8rem;color:var(--grey);}
+.fee-label strong{color:var(--gold);}
+.fee-amount{font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:var(--gold);}
+.fee-note{font-size:.7rem;color:var(--grey);margin-top:.2rem;}
+
+/* ── RESET BTN ── */
+.reset-btn{
+  background:transparent;border:1px solid var(--border);
+  color:var(--grey);border-radius:8px;
+  padding:.6rem 1.2rem;font-size:.8rem;cursor:pointer;
+  transition:all .2s;margin-top:1rem;
+}
+.reset-btn:hover{border-color:var(--red);color:var(--red);}
+
+/* ── FOOTER ── */
+footer{
+  padding:2rem 2.5rem;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:1rem;
+}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--grey);}
+.footer-logo span{color:var(--electric);}
+.footer-text{font-size:.75rem;color:var(--grey);line-height:1.6;}
+.footer-links{display:flex;gap:1.5rem;}
+.footer-links a{font-size:.75rem;color:var(--grey);text-decoration:none;transition:color .2s;}
+.footer-links a:hover{color:var(--electric);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  .form-grid{grid-template-columns:1fr;}
+  .range-cards{grid-template-columns:1fr;}
+  .range-card.mid{transform:none;}
+  .bids-grid{grid-template-columns:1fr;}
+  .hero-stats{gap:1.5rem;}
+  .hero h1{font-size:3rem;}
+  header{padding:0 1.2rem;}
+  .app-container{padding:2rem 1.2rem;}
+}
+
+/* ── TOAST ── */
+.toast {
+  position:fixed;bottom:2rem;right:2rem;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:10px;padding:.8rem 1.2rem;
+  font-size:.82rem;color:var(--white);
+  transform:translateY(100px);opacity:0;
+  transition:all .3s;z-index:999;
+  max-width:320px;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-color:var(--green);color:var(--green);}
+.toast.error{border-color:var(--red);color:var(--red);}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="logo">i<span>Settle</span>.ai</div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('en')" id="btn-en">EN</button>
+    <button class="lang-btn" onclick="setLang('es')" id="btn-es">ES</button>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-tag" id="hero-tag">⚡ AI-Powered B2B Settlement</div>
+  <h1 id="hero-h1">Resolve Disputes<br><em>Before</em> They Cost<br>A <span class="gold">Fortune</span></h1>
+  <p class="hero-sub" id="hero-sub">iSettle uses Claude AI to generate a neutral settlement range for B2B invoice disputes. Both parties submit confidentially. The closest to the AI Midpoint wins — binding, fast, confidential.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">46</div><div class="stat-label" id="stat-days">Days Max</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label" id="stat-upfront">Upfront Cost</div></div>
+    <div class="stat"><div class="stat-num">1.5%</div><div class="stat-label" id="stat-fee">Only on Settlement</div></div>
+  </div>
+  <div class="cta-row">
+    <a href="#app" class="btn-primary" id="cta-primary">→ Start a Case</a>
+    <a href="#app" class="btn-secondary" id="cta-secondary">How it works</a>
+  </div>
+</section>
+
+<!-- ── PHASE TRACKER ── -->
+<section class="phase-section">
+  <div class="phase-label" id="phase-label">THE 5-PHASE PROCESS</div>
+  <div class="phases" id="phases-bar">
+    <div class="phase-item active">
+      <div class="phase-circle">1</div>
+      <div class="phase-name" id="ph1-name">Engage</div>
+      <div class="phase-days" id="ph1-days">Days 1–15</div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-circle">2</div>
+      <div class="phase-name" id="ph2-name">Submit</div>
+      <div class="phase-days" id="ph2-days">Days 16–30</div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-circle">3</div>
+      <div class="phase-name" id="ph3-name">Auto-Resolve</div>
+      <div class="phase-days" id="ph3-days">Day 31</div>
+    </div>
+    <div class="phase-item">
+      <div class="phase-circle">4</div>
+      <div class="phase-name" id="ph4-name">Bracket</div>
+      <div class="phase-days" id="ph4-days">Days 32–45</div>
+    </div>
+    <div class="phase-item shoot">
+      <div class="phase-circle">5</div>
+      <div class="phase-name" id="ph5-name">Shoot-Out</div>
+      <div class="phase-days" id="ph5-days">Day 46+</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAIN APP ── -->
+<main class="app-container" id="app">
+
+  <!-- API KEY BANNER -->
+  <div class="api-banner" id="api-banner">
+    <div class="api-banner-icon">🔑</div>
+    <div class="api-banner-text">
+      <strong id="api-banner-title">Connect your Anthropic API Key</strong>
+      <span id="api-banner-sub">Get it at console.anthropic.com → API Keys → Create Key (sk-ant-...)</span>
+    </div>
+    <div class="api-input-row">
+      <input class="api-input" id="api-key-input" type="password" placeholder="sk-ant-api03-...">
+      <button class="api-save-btn" onclick="saveApiKey()" id="api-save-btn">Save</button>
+    </div>
+  </div>
+  <div class="api-status" id="api-status"></div>
+
+  <!-- CASE FORM -->
+  <div class="section-title" id="form-title">New Dispute Case</div>
+  <div class="section-sub" id="form-sub">Fill in the details — the AI generates a neutral settlement range in seconds</div>
+
+  <div class="form-grid">
+    <div class="field-group">
+      <label class="field-label" id="lbl-claimant">Claimant Company</label>
+      <input class="field-input" id="claimant-name" placeholder="Acme Corporation S.L.">
+    </div>
+    <div class="field-group">
+      <label class="field-label" id="lbl-defendant">Defendant Company</label>
+      <input class="field-input" id="defendant-name" placeholder="Beta Industries Ltd.">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" id="lbl-amount">Invoice Amount in Dispute</label>
+      <div class="amount-wrapper">
+        <span class="amount-prefix">$</span>
+        <input class="field-input amount-input" id="claim-amount" type="number" min="0" placeholder="250,000">
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label" id="lbl-jurisdiction">Jurisdiction</label>
+      <select class="field-select" id="jurisdiction">
+        <option value="United States">United States</option>
+        <option value="Spain">Spain</option>
+        <option value="United Kingdom">United Kingdom</option>
+        <option value="European Union">European Union</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" id="lbl-type">Dispute Type</label>
+      <select class="field-select" id="dispute-type">
+        <option value="Unpaid Invoice">Unpaid Invoice</option>
+        <option value="Contract Breach">Contract Breach</option>
+        <option value="Service Delivery Dispute">Service Delivery Dispute</option>
+        <option value="Payment Terms Dispute">Payment Terms Dispute</option>
+        <option value="Quality / Defects">Quality / Defects</option>
+        <option value="IP / Licensing">IP / Licensing</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label class="field-label" id="lbl-months">Months Overdue</label>
+      <input class="field-input" id="months-overdue" type="number" min="0" max="60" placeholder="6">
+    </div>
+
+    <div class="field-group form-full">
+      <label class="field-label" id="lbl-desc">Dispute Description</label>
+      <textarea class="field-textarea" id="dispute-desc" id="lbl-desc-input" placeholder="Describe the dispute: what was the contract, what was delivered, why is payment disputed, any relevant history between the parties..."></textarea>
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submit-btn" onclick="generateRange()">
+    <span class="btn-text" id="submit-text">⚡ Generate AI Settlement Range</span>
+    <div class="spinner"></div>
+  </button>
+
+  <!-- ── RESULT ── -->
+  <div class="result-section" id="result-section">
+
+    <div class="range-header">
+      <div class="section-title" id="result-title">AI Settlement Range</div>
+      <div class="range-badge" id="result-badge">CLAUDE AI</div>
+    </div>
+
+    <!-- Confidence -->
+    <div class="confidence-row">
+      <span class="confidence-label" id="conf-label">AI Confidence</span>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-bar" id="confidence-bar" style="width:0%"></div>
+      </div>
+      <span class="confidence-pct" id="confidence-pct">—</span>
+    </div>
+
+    <!-- Range cards -->
+    <div class="range-cards">
+      <div class="range-card floor">
+        <div class="range-label" id="floor-label">Floor — Minimum</div>
+        <div class="range-amount" id="floor-val">—</div>
+        <div class="range-desc" id="floor-desc">Claimant's rational minimum. Do not accept below this.</div>
+      </div>
+      <div class="range-card mid">
+        <div class="ai-star" id="ai-star">⭐ AI</div>
+        <div class="range-label" id="mid-label">Midpoint — Recommended</div>
+        <div class="range-amount" id="mid-val">—</div>
+        <div class="range-desc" id="mid-desc">The Shoot-Out reference point. Anchoring here is your dominant strategy.</div>
+      </div>
+      <div class="range-card ceil">
+        <div class="range-label" id="ceil-label">Ceiling — Maximum</div>
+        <div class="range-amount" id="ceil-val">—</div>
+        <div class="range-desc" id="ceil-desc">Defendant's rational maximum. Do not offer above this.</div>
+      </div>
+    </div>
+
+    <!-- Reasoning -->
+    <div class="reasoning-box">
+      <div class="reasoning-title" id="reasoning-title">AI Reasoning</div>
+      <div class="reasoning-text" id="reasoning-text">—</div>
+    </div>
+
+    <!-- iSettle Fee -->
+    <div class="fee-row" id="fee-row">
+      <div>
+        <div class="fee-label"><strong id="fee-label-main">iSettle Fee</strong> — <span id="fee-label-sub">charged only if settlement is reached</span></div>
+        <div class="fee-note" id="fee-note">0.75% per party · shared equally · no win no fee</div>
+      </div>
+      <div style="text-align:right">
+        <div class="fee-amount" id="fee-val">—</div>
+        <div class="fee-note" id="fee-note2">per party</div>
+      </div>
+    </div>
+
+    <!-- Shoot-Out -->
+    <div class="shootout-section">
+      <div class="shootout-title" id="shootout-title">🎯 Phase 5 — Shoot-Out</div>
+      <div class="shootout-desc" id="shootout-desc">Both parties submit a sealed final number. The party closest to the AI Midpoint wins — that amount becomes the binding settlement. Rational strategy: submit as close to Midpoint as possible.</div>
+
+      <div class="bids-grid">
+        <div class="bid-group">
+          <label class="bid-label" id="bid-claimant-label">Claimant Bid ($)</label>
+          <input class="bid-input" id="bid-claimant" type="number" placeholder="Enter claimant's amount">
+        </div>
+        <div class="bid-group">
+          <label class="bid-label" id="bid-defendant-label">Defendant Bid ($)</label>
+          <input class="bid-input" id="bid-defendant" type="number" placeholder="Enter defendant's amount">
+        </div>
+      </div>
+
+      <button class="shootout-btn" id="shootout-btn" onclick="executeShootout()">
+        <span id="shootout-btn-text">Execute Shoot-Out →</span>
+      </button>
+
+      <div class="verdict-box" id="verdict-box">
+        <div class="verdict-winner" id="verdict-winner">—</div>
+        <div class="verdict-amount" id="verdict-amount">—</div>
+        <div class="verdict-explain" id="verdict-explain">—</div>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetApp()" id="reset-btn">↺ Start New Case</button>
+  </div>
+</main>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-logo">i<span>Settle</span>.ai</div>
+  <div class="footer-text" id="footer-text">
+    Private dispute resolution platform · Not a law firm · No legal advice<br>
+    All submissions confidential · No court record · No win no fee
+  </div>
+  <div class="footer-links">
+    <a href="#" id="footer-terms">Terms</a>
+    <a href="#" id="footer-privacy">Privacy</a>
+    <a href="#" id="footer-contact">Contact</a>
+  </div>
+</footer>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────────────
+let apiKey = '';
+let currentMidpoint = 0;
+let lang = 'en';
+
+// ── TRANSLATIONS ──────────────────────────────────────────────────────────
+const T = {
+  en: {
+    heroTag:'⚡ AI-Powered B2B Settlement',
+    heroH1:'Resolve Disputes<br><em>Before</em> They Cost<br>A <span class="gold">Fortune</span>',
+    heroSub:'iSettle uses Claude AI to generate a neutral settlement range for B2B invoice disputes. Both parties submit confidentially. The closest to the AI Midpoint wins — binding, fast, confidential.',
+    statDays:'Days Max', statUpfront:'Upfront Cost', statFee:'Only on Settlement',
+    ctaPrimary:'→ Start a Case', ctaSecondary:'How it works',
+    phaseLabel:'THE 5-PHASE PROCESS',
+    ph1:'Engage', ph2:'Submit', ph3:'Auto-Resolve', ph4:'Bracket', ph5:'Shoot-Out',
+    phDays:['Days 1–15','Days 16–30','Day 31','Days 32–45','Day 46+'],
+    apiBannerTitle:'Connect your Anthropic API Key',
+    apiBannerSub:'Get it at console.anthropic.com → API Keys → Create Key (sk-ant-...)',
+    apiSave:'Save', apiSaved:'✓ API key saved',
+    formTitle:'New Dispute Case',
+    formSub:'Fill in the details — the AI generates a neutral settlement range in seconds',
+    lblClaimant:'Claimant Company', lblDefendant:'Defendant Company',
+    lblAmount:'Invoice Amount in Dispute', lblJurisdiction:'Jurisdiction',
+    lblType:'Dispute Type', lblMonths:'Months Overdue', lblDesc:'Dispute Description',
+    submitText:'⚡ Generate AI Settlement Range',
+    loading:'Analyzing with Claude AI...',
+    resultTitle:'AI Settlement Range', resultBadge:'CLAUDE AI',
+    confLabel:'AI Confidence',
+    floorLabel:'Floor — Minimum', midLabel:'Midpoint — Recommended', ceilLabel:'Ceiling — Maximum',
+    floorDesc:"Claimant's rational minimum. Do not accept below this.",
+    midDesc:'The Shoot-Out reference point. Anchoring here is your dominant strategy.',
+    ceilDesc:"Defendant's rational maximum. Do not offer above this.",
+    reasoningTitle:'AI Reasoning',
+    feeLabelMain:'iSettle Fee', feeLabelSub:'charged only if settlement is reached',
+    feeNote:'0.75% per party · shared equally · no win no fee',
+    feeNote2:'per party',
+    shootoutTitle:'🎯 Phase 5 — Shoot-Out',
+    shootoutDesc:'Both parties submit a sealed final number. The party closest to the AI Midpoint wins — that amount becomes the binding settlement. Rational strategy: submit as close to Midpoint as possible.',
+    bidClaimant:'Claimant Bid ($)', bidDefendant:'Defendant Bid ($)',
+    shootoutBtn:'Execute Shoot-Out →',
+    resetBtn:'↺ Start New Case',
+    footerText:'Private dispute resolution platform · Not a law firm · No legal advice<br>All submissions confidential · No court record · No win no fee',
+    footerTerms:'Terms', footerPrivacy:'Privacy', footerContact:'Contact',
+    errNoKey:'Please enter your Anthropic API key first.',
+    errFields:'Please fill in all required fields.',
+    errBids:'Please enter both bid amounts.',
+    toastSaved:'✓ API key saved — ready to generate ranges.',
+    wins:'WINS THE SHOOT-OUT',
+    settlement:'Settlement amount:',
+    claimantWon:'Claimant wins: their bid was closest to the AI Midpoint.',
+    defendantWon:'Defendant wins: their bid was closest to the AI Midpoint.',
+    tie:'Tie: settlement at the AI Midpoint.',
+    aiError:'Claude API error. Check your API key and try again.',
+  },
+  es: {
+    heroTag:'⚡ Resolución B2B con IA',
+    heroH1:'Resuelve Disputas<br><em>Antes</em> de que Cuesten<br>Una <span class="gold">Fortuna</span>',
+    heroSub:'iSettle usa Claude AI para generar un rango de acuerdo neutral en disputas de facturas B2B. Ambas partes proponen de forma confidencial. El más cercano al Punto Medio IA gana — vinculante, rápido, confidencial.',
+    statDays:'Días Máximo', statUpfront:'Sin Coste Inicial', statFee:'Solo si hay Acuerdo',
+    ctaPrimary:'→ Abrir un Caso', ctaSecondary:'Cómo funciona',
+    phaseLabel:'EL PROCESO DE 5 FASES',
+    ph1:'Adhesión', ph2:'Propuesta', ph3:'Resolución Auto.', ph4:'Horquillado', ph5:'Shoot-Out',
+    phDays:['Días 1–15','Días 16–30','Día 31','Días 32–45','Día 46+'],
+    apiBannerTitle:'Conecta tu clave API de Anthropic',
+    apiBannerSub:'Obtenerla en console.anthropic.com → API Keys → Create Key (sk-ant-...)',
+    apiSave:'Guardar', apiSaved:'✓ Clave API guardada',
+    formTitle:'Nuevo Caso de Disputa',
+    formSub:'Rellena los datos — la IA genera un rango de acuerdo neutral en segundos',
+    lblClaimant:'Empresa Reclamante', lblDefendant:'Empresa Demandada',
+    lblAmount:'Importe en Disputa', lblJurisdiction:'Jurisdicción',
+    lblType:'Tipo de Disputa', lblMonths:'Meses de Retraso', lblDesc:'Descripción de la Disputa',
+    submitText:'⚡ Generar Rango de Acuerdo con IA',
+    loading:'Analizando con Claude AI...',
+    resultTitle:'Rango de Acuerdo IA', resultBadge:'CLAUDE AI',
+    confLabel:'Confianza de la IA',
+    floorLabel:'Suelo — Mínimo', midLabel:'Punto Medio — Recomendado', ceilLabel:'Techo — Máximo',
+    floorDesc:'Mínimo racional del reclamante. No aceptes por debajo de esta cifra.',
+    midDesc:'El punto de referencia del Shoot-Out. Anclar aquí es tu estrategia dominante.',
+    ceilDesc:'Máximo racional del demandado. No ofrezcas por encima de esta cifra.',
+    reasoningTitle:'Razonamiento de la IA',
+    feeLabelMain:'Comisión iSettle', feeLabelSub:'solo si hay acuerdo',
+    feeNote:'0,75% por parte · a partes iguales · sin acuerdo, sin comisión',
+    feeNote2:'por parte',
+    shootoutTitle:'🎯 Fase 5 — Shoot-Out',
+    shootoutDesc:'Ambas partes presentan una cifra final sellada. La parte más cercana al Punto Medio IA gana — ese importe se convierte en el acuerdo vinculante. Estrategia racional: proponer lo más cercano posible al Punto Medio.',
+    bidClaimant:'Puja del Reclamante (€)', bidDefendant:'Puja del Demandado (€)',
+    shootoutBtn:'Ejecutar Shoot-Out →',
+    resetBtn:'↺ Nuevo Caso',
+    footerText:'Plataforma privada de resolución de disputas · No es un bufete de abogados · Sin asesoramiento jurídico<br>Todas las propuestas son confidenciales · Sin expediente judicial · Sin acuerdo, sin comisión',
+    footerTerms:'Condiciones', footerPrivacy:'Privacidad', footerContact:'Contacto',
+    errNoKey:'Por favor, introduce tu clave API de Anthropic primero.',
+    errFields:'Por favor, completa todos los campos requeridos.',
+    errBids:'Por favor, introduce los importes de ambas pujas.',
+    toastSaved:'✓ Clave API guardada — lista para generar rangos.',
+    wins:'GANA EL SHOOT-OUT',
+    settlement:'Importe del acuerdo:',
+    claimantWon:'El reclamante gana: su puja era la más cercana al Punto Medio IA.',
+    defendantWon:'El demandado gana: su puja era la más cercana al Punto Medio IA.',
+    tie:'Empate: acuerdo en el Punto Medio IA.',
+    aiError:'Error de la API de Claude. Verifica tu clave API e inténtalo de nuevo.',
+  }
+};
+
+// ── LANG TOGGLE ───────────────────────────────────────────────────────────
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-en').classList.toggle('active', l==='en');
+  document.getElementById('btn-es').classList.toggle('active', l==='es');
+  applyLang();
+}
+
+function applyLang() {
+  const t = T[lang];
+  document.getElementById('hero-tag').innerHTML = t.heroTag;
+  document.getElementById('hero-h1').innerHTML = t.heroH1;
+  document.getElementById('hero-sub').textContent = t.heroSub;
+  document.getElementById('stat-days').textContent = t.statDays;
+  document.getElementById('stat-upfront').textContent = t.statUpfront;
+  document.getElementById('stat-fee').textContent = t.statFee;
+  document.getElementById('cta-primary').textContent = t.ctaPrimary;
+  document.getElementById('cta-secondary').textContent = t.ctaSecondary;
+  document.getElementById('phase-label').textContent = t.phaseLabel;
+  ['ph1-name','ph2-name','ph3-name','ph4-name','ph5-name'].forEach((id,i)=>{
+    document.getElementById(id).textContent = [t.ph1,t.ph2,t.ph3,t.ph4,t.ph5][i];
+  });
+  ['ph1-days','ph2-days','ph3-days','ph4-days','ph5-days'].forEach((id,i)=>{
+    document.getElementById(id).textContent = t.phDays[i];
+  });
+  document.getElementById('api-banner-title').textContent = t.apiBannerTitle;
+  document.getElementById('api-banner-sub').textContent = t.apiBannerSub;
+  document.getElementById('api-save-btn').textContent = t.apiSave;
+  document.getElementById('form-title').textContent = t.formTitle;
+  document.getElementById('form-sub').textContent = t.formSub;
+  document.getElementById('lbl-claimant').textContent = t.lblClaimant;
+  document.getElementById('lbl-defendant').textContent = t.lblDefendant;
+  document.getElementById('lbl-amount').textContent = t.lblAmount;
+  document.getElementById('lbl-jurisdiction').textContent = t.lblJurisdiction;
+  document.getElementById('lbl-type').textContent = t.lblType;
+  document.getElementById('lbl-months').textContent = t.lblMonths;
+  document.getElementById('lbl-desc').textContent = t.lblDesc;
+  document.getElementById('submit-text').textContent = t.submitText;
+  document.getElementById('result-title').textContent = t.resultTitle;
+  document.getElementById('result-badge').textContent = t.resultBadge;
+  document.getElementById('conf-label').textContent = t.confLabel;
+  document.getElementById('floor-label').textContent = t.floorLabel;
+  document.getElementById('mid-label').textContent = t.midLabel;
+  document.getElementById('ceil-label').textContent = t.ceilLabel;
+  document.getElementById('floor-desc').textContent = t.floorDesc;
+  document.getElementById('mid-desc').textContent = t.midDesc;
+  document.getElementById('ceil-desc').textContent = t.ceilDesc;
+  document.getElementById('reasoning-title').textContent = t.reasoningTitle;
+  document.getElementById('fee-label-main').textContent = t.feeLabelMain;
+  document.getElementById('fee-label-sub').textContent = t.feeLabelSub;
+  document.getElementById('fee-note').textContent = t.feeNote;
+  document.getElementById('fee-note2').textContent = t.feeNote2;
+  document.getElementById('shootout-title').textContent = t.shootoutTitle;
+  document.getElementById('shootout-desc').textContent = t.shootoutDesc;
+  document.getElementById('bid-claimant-label').textContent = t.bidClaimant;
+  document.getElementById('bid-defendant-label').textContent = t.bidDefendant;
+  document.getElementById('shootout-btn-text').textContent = t.shootoutBtn;
+  document.getElementById('reset-btn').textContent = t.resetBtn;
+  document.getElementById('footer-text').innerHTML = t.footerText;
+  document.getElementById('footer-terms').textContent = t.footerTerms;
+  document.getElementById('footer-privacy').textContent = t.footerPrivacy;
+  document.getElementById('footer-contact').textContent = t.footerContact;
+}
+
+// ── API KEY ───────────────────────────────────────────────────────────────
+function saveApiKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (!val || !val.startsWith('sk-ant')) {
+    showStatus('err', lang==='en' ? 'Invalid key format (must start with sk-ant-)' : 'Formato de clave inválido (debe comenzar con sk-ant-)');
+    return;
+  }
+  apiKey = val;
+  document.getElementById('api-banner').style.opacity='0.5';
+  showStatus('ok', T[lang].apiSaved);
+  showToast(T[lang].toastSaved, 'success');
+}
+
+function showStatus(type, msg) {
+  const el = document.getElementById('api-status');
+  el.className = 'api-status ' + type;
+  el.textContent = msg;
+}
+
+// ── GENERATE RANGE ─────────────────────────────────────────────────────────
+async function generateRange() {
+  if (!apiKey) { showToast(T[lang].errNoKey, 'error'); return; }
+
+  const claimant = document.getElementById('claimant-name').value.trim();
+  const defendant = document.getElementById('defendant-name').value.trim();
+  const amount = parseFloat(document.getElementById('claim-amount').value);
+  const jurisdiction = document.getElementById('jurisdiction').value;
+  const dtype = document.getElementById('dispute-type').value;
+  const months = document.getElementById('months-overdue').value;
+  const desc = document.getElementById('dispute-desc').value.trim();
+
+  if (!claimant || !defendant || !amount || !desc) {
+    showToast(T[lang].errFields, 'error'); return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.classList.add('loading'); btn.disabled = true;
+
+  const prompt = `You are iSettle's AI settlement engine for B2B commercial disputes.
+
+DISPUTE DETAILS:
+- Claimant: ${claimant}
+- Defendant: ${defendant}
+- Dispute Type: ${dtype}
+- Jurisdiction: ${jurisdiction}
+- Invoice Amount Claimed: $${amount.toLocaleString()}
+- Months Overdue: ${months || 'unknown'}
+- Description: ${desc}
+
+Analyze this B2B dispute and generate a settlement range. Consider:
+1. Probability of claimant success at trial in ${jurisdiction}
+2. Typical litigation costs for this dispute size and type
+3. Time value of money (months already overdue)
+4. Industry norms for invoice disputes of this nature
+5. Strength of claimant's position based on description
+
+Respond ONLY with valid JSON, no other text, no markdown:
+{
+  "floor": <number, minimum rational settlement>,
+  "midpoint": <number, optimal Pareto settlement>,
+  "ceiling": <number, maximum rational settlement>,
+  "confidence": <integer 60-95>,
+  "reasoning": "<2-3 sentences explaining the range in plain language, referencing jurisdiction and dispute specifics>",
+  "win_probability": <integer, claimant win probability at trial 0-100>,
+  "litigation_months": <integer, estimated months to judgment>
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{
+        'Content-Type':'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version':'2023-06-01',
+        'anthropic-dangerous-direct-browser-access':'true'
+      },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-6',
+        max_tokens:800,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+
+    if (!res.ok) throw new Error('API ' + res.status);
+
+    const data = await res.json();
+    const text = data.content[0].text.trim();
+    const clean = text.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+
+    displayRange(parsed, amount);
+
+  } catch(e) {
+    showToast(T[lang].aiError + ' ' + e.message, 'error');
+  } finally {
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+function fmt(n) {
+  return '$' + Math.round(n).toLocaleString('en-US');
+}
+
+function displayRange(data, claimAmount) {
+  currentMidpoint = data.midpoint;
+
+  document.getElementById('floor-val').textContent = fmt(data.floor);
+  document.getElementById('mid-val').textContent = fmt(data.midpoint);
+  document.getElementById('ceil-val').textContent = fmt(data.ceiling);
+  document.getElementById('reasoning-text').textContent = data.reasoning;
+
+  // Confidence
+  const conf = Math.min(Math.max(data.confidence||75, 0), 100);
+  setTimeout(()=>{
+    document.getElementById('confidence-bar').style.width = conf + '%';
+  }, 300);
+  document.getElementById('confidence-pct').textContent = conf + '%';
+
+  // Fee (0.75% per party of midpoint)
+  const fee = data.midpoint * 0.0075;
+  document.getElementById('fee-val').textContent = fmt(fee);
+
+  // Show section
+  const section = document.getElementById('result-section');
+  section.classList.add('visible');
+  section.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ── SHOOT-OUT ─────────────────────────────────────────────────────────────
+function executeShootout() {
+  const cb = parseFloat(document.getElementById('bid-claimant').value);
+  const db = parseFloat(document.getElementById('bid-defendant').value);
+  if (isNaN(cb) || isNaN(db)) { showToast(T[lang].errBids, 'error'); return; }
+
+  const t = T[lang];
+  const distC = Math.abs(cb - currentMidpoint);
+  const distD = Math.abs(db - currentMidpoint);
+
+  const vb = document.getElementById('verdict-box');
+  vb.className = 'verdict-box show';
+
+  let winner, amount, explain;
+  if (distC < distD) {
+    winner = document.getElementById('claimant-name').value || 'CLAIMANT';
+    amount = cb; explain = t.claimantWon;
+    vb.classList.add('claimant');
+  } else if (distD < distC) {
+    winner = document.getElementById('defendant-name').value || 'DEFENDANT';
+    amount = db; explain = t.defendantWon;
+    vb.classList.add('defendant');
+  } else {
+    winner = 'TIE';
+    amount = currentMidpoint; explain = t.tie;
+    vb.classList.add('claimant');
+  }
+
+  document.getElementById('verdict-winner').textContent = winner.toUpperCase() + ' ' + t.wins;
+  document.getElementById('verdict-amount').innerHTML = t.settlement + ' <strong>' + fmt(amount) + '</strong>';
+  document.getElementById('verdict-explain').textContent = explain;
+  document.getElementById('shootout-btn').disabled = true;
+  vb.scrollIntoView({behavior:'smooth'});
+}
+
+// ── RESET ─────────────────────────────────────────────────────────────────
+function resetApp() {
+  ['claimant-name','defendant-name','claim-amount','months-overdue','dispute-desc',
+   'bid-claimant','bid-defendant'].forEach(id=>{
+    document.getElementById(id).value='';
+  });
+  document.getElementById('result-section').classList.remove('visible');
+  document.getElementById('verdict-box').className='verdict-box';
+  document.getElementById('shootout-btn').disabled=false;
+  document.getElementById('confidence-bar').style.width='0%';
+  currentMidpoint=0;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(()=>{ t.classList.remove('show'); }, 3500);
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+applyLang();
+</script>
+</body>
+</html>
